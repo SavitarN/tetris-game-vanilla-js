@@ -13,7 +13,6 @@ function drawBlock(x, y, color) {
   ctx.fillRect(x * blockSize, y * blockSize, blockSize, blockSize);
 }
 
-<<<<<<< HEAD
 // Utility class : matrix rotation function
 function rotateMatrix(matrix) {
   const size = matrix.length;
@@ -29,8 +28,6 @@ function rotateMatrix(matrix) {
   return result;
 }
 
-=======
->>>>>>> develop
 // grid of 10 by 20
 class Grid {
   constructor(rows, cols) {
@@ -142,7 +139,6 @@ class Tetromino {
       }
     }
   }
-<<<<<<< HEAD
   rotate() {
     const rotatedShape = rotateMatrix(this.shape);
 
@@ -156,10 +152,6 @@ class Tetromino {
   }
 }
 let currentTetromino = new Tetromino("T");
-=======
-}
-const currentTetromino = new Tetromino("T");
->>>>>>> develop
 currentTetromino.draw();
 
 document.addEventListener("keydown", (event) => {
@@ -167,31 +159,22 @@ document.addEventListener("keydown", (event) => {
     case "ArrowLeft":
     case "a":
     case "A":
-<<<<<<< HEAD
       if (!checkCollision(currentTetromino, -1, 0)) {
         currentTetromino.x -= 1;
       }
-=======
-      currentTetromino.x -= 1;
->>>>>>> develop
       break;
 
     case "ArrowRight":
     case "d":
     case "D":
-<<<<<<< HEAD
       if (!checkCollision(currentTetromino, 1, 0)) {
         currentTetromino.x += 1;
       }
-=======
-      currentTetromino.x += 1;
->>>>>>> develop
       break;
 
     case "ArrowDown":
     case "s":
     case "S":
-<<<<<<< HEAD
       if (!checkCollision(currentTetromino, 0, 1)) {
         currentTetromino.y += 1;
       }
@@ -230,21 +213,11 @@ function gameLoop() {
     dropCounter = 0;
   }
 
-=======
-      currentTetromino.y += 1;
-      break;
-  }
-});
-
-function gameLoop() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
->>>>>>> develop
   gameGrid.draw();
   currentTetromino.draw();
 }
 
 setInterval(gameLoop, 1000 / 60);
-<<<<<<< HEAD
 
 // Checking collision
 
@@ -290,5 +263,3 @@ function lockTetromino(tetromino) {
     }
   }
 }
-=======
->>>>>>> develop
