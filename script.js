@@ -1,6 +1,26 @@
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
+let gameStarted = false;
+let gameInterval;
 
+document.getElementById("startBtn").addEventListener("click", () => {
+  document.getElementById("startModal").style.display = "none";
+  startGameLoop();
+});
+function startGameLoop() {
+  if (!gameStarted) {
+    gameStarted = true;
+    gameInterval = setInterval(gameLoop, 1000 / 60);
+  }
+}
+// sound
+const sounds = {
+  move: new Audio("sounds/move.wav"),
+  rotate: new Audio("sounds/rotate.wav"),
+  lock: new Audio("sounds/lock.wav"),
+  lineBreak: new Audio("sounds/brokeSound.wav"),
+  gameOver: new Audio("sounds/gameOver.wav"),
+};
 const cols = 10;
 const rows = 20;
 const blockSize = 30;
@@ -161,6 +181,7 @@ document.addEventListener("keydown", (event) => {
     case "A":
       if (!checkCollision(currentTetromino, -1, 0)) {
         currentTetromino.x -= 1;
+        sounds.move.play();
       }
       break;
 
@@ -169,6 +190,7 @@ document.addEventListener("keydown", (event) => {
     case "D":
       if (!checkCollision(currentTetromino, 1, 0)) {
         currentTetromino.x += 1;
+        sounds.move.play();
       }
       break;
 
@@ -177,15 +199,25 @@ document.addEventListener("keydown", (event) => {
     case "S":
       if (!checkCollision(currentTetromino, 0, 1)) {
         currentTetromino.y += 1;
+        sounds.move.play();
       }
       break;
     case "ArrowUp":
     case "w":
     case "W":
       currentTetromino.rotate();
+      sounds.rotate.play();
+      break;
+
+    case "r":
+    case "R":
+      if (isGameOver) {
+        restartGame();
+      }
       break;
   }
 });
+
 function getRandomType() {
   const types = Object.keys(TETROMINOES);
   const randomIndex = Math.floor(Math.random() * types.length);
@@ -194,9 +226,14 @@ function getRandomType() {
 
 let dropCounter = 0;
 let dropInterval = 30;
-
+let isGameOver = false;
 function gameLoop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (isGameOver) {
+    endGame();
+    return;
+  }
 
   dropCounter++;
   // attempt to move down every few frames
@@ -206,18 +243,29 @@ function gameLoop() {
     } else {
       //if it can't move down lock it
       lockTetromino(currentTetromino);
+      const lines = clearLines();
+      if (lines > 0) {
+        const lineScore = [0, 100, 300, 500, 800];
+        score += lineScore[lines] || lines * 200;
+      }
       //drop a random tetromino
 
       currentTetromino = new Tetromino(getRandomType());
+
+      if (checkCollision(currentTetromino, 0, 0)) {
+        endGame();
+        return;
+      }
     }
     dropCounter = 0;
   }
 
   gameGrid.draw();
   currentTetromino.draw();
+  updateScore();
 }
 
-setInterval(gameLoop, 1000 / 60);
+// setInterval(gameLoop, 1000 / 60);
 
 // Checking collision
 
@@ -250,16 +298,75 @@ function checkCollision(tetromino, dx, dy) {
 
 // locking the shape if it reach bottom
 function lockTetromino(tetromino) {
+  sounds.lock.play();
   for (let row = 0; row < tetromino.shape.length; row++) {
     for (let col = 0; col < tetromino.shape[row].length; col++) {
       if (tetromino.shape[row][col] !== 0) {
         const gridX = tetromino.x + col;
         const gridY = tetromino.y + row;
 
-        if (gridY >= 0) {
-          gameGrid.grid[gridY][gridX] = tetromino.color;
+        if (gridY < 0) {
+          endGame();
+          return;
         }
+
+        gameGrid.grid[gridY][gridX] = tetromino.color;
       }
     }
   }
 }
+
+// line clearing//
+function clearLines() {
+  let linesCleared = 0;
+
+  for (let row = gameGrid.rows - 1; row >= 0; row--) {
+    if (gameGrid.grid[row].every((cell) => cell !== 0)) {
+      gameGrid.grid.splice(row, 1);
+      gameGrid.grid.unshift(new Array(gameGrid.cols).fill(0));
+      linesCleared++;
+      sounds.lineBreak.play();
+      row++; // recheck the shifted row
+    }
+  }
+
+  return linesCleared;
+}
+
+// score
+let score = 0;
+function updateScore() {
+  ctx.fillStyle = "white";
+  ctx.font = "20px Arial";
+  ctx.fillText(`Score:${score}`, 10, 25);
+}
+
+function endGame() {
+  isGameOver = true;
+  sounds.gameOver.play();
+  ctx.fillStyle = "red";
+  ctx.font = "bold 32px Arial";
+  ctx.fillText("Game Over !!", canvas.width / 2 - 90, canvas.height / 2);
+  ctx.font = "20px Arial";
+  ctx.fillStyle = "White";
+  ctx.fillText(
+    "Press R to Restart",
+    canvas.width / 2 - 85,
+    canvas.height / 2 + 40
+  );
+}
+
+function restartGame() {
+  isGameOver = false;
+  score = 0;
+  gameGrid.grid = gameGrid.CreateEmptyGrid();
+  currentTetromino = new Tetromino(getRandomType());
+}
+
+// restart game
+
+document.getElementById("restartBtn").addEventListener("click", () => {
+  if (confirm("Are you Sure You want to restart the game")) {
+    restartGame();
+  }
+});
