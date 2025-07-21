@@ -31,6 +31,11 @@ canvas.height = rows * blockSize;
 function drawBlock(x, y, color) {
   ctx.fillStyle = color;
   ctx.fillRect(x * blockSize, y * blockSize, blockSize, blockSize);
+
+  // Add border
+  ctx.strokeStyle = "#222"; // or any border color like "black"
+  ctx.lineWidth = 2; // thickness of the border
+  ctx.strokeRect(x * blockSize, y * blockSize, blockSize, blockSize);
 }
 
 // Utility class : matrix rotation function
