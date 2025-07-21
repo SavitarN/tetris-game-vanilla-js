@@ -9,6 +9,7 @@ body {
   align-items: center;
   background: #121212;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  overflow: hidden;
 }
 
 .game-container {
