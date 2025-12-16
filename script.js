@@ -32,7 +32,6 @@ function drawBlock(x, y, color) {
   ctx.fillStyle = color;
   ctx.fillRect(x * blockSize, y * blockSize, blockSize, blockSize);
 
-  // Add border
   ctx.strokeStyle = "#222"; // or any border color like "black"
   ctx.lineWidth = 2; // thickness of the border
   ctx.strokeRect(x * blockSize, y * blockSize, blockSize, blockSize);
@@ -232,6 +231,7 @@ function getRandomType() {
 let dropCounter = 0;
 let dropInterval = 30;
 let isGameOver = false;
+
 function gameLoop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -249,6 +249,7 @@ function gameLoop() {
       //if it can't move down lock it
       lockTetromino(currentTetromino);
       const lines = clearLines();
+      console.log("lines-cleared", lines);
       if (lines > 0) {
         const lineScore = [0, 100, 300, 500, 800];
         score += lineScore[lines] || lines * 200;
@@ -369,7 +370,6 @@ function restartGame() {
 }
 
 // restart game
-
 document.getElementById("restartBtn").addEventListener("click", () => {
   if (confirm("Are you Sure You want to restart the game")) {
     restartGame();
